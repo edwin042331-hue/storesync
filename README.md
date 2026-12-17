@@ -202,12 +202,15 @@ against.
   random schedules and compares the outcome with a model.
 - **No fault proxy and no chaos tests** (dropped, delayed, duplicated or
   reordered messages; crashes between commit and acknowledgement).
-- **Offline loyalty double-spend is not handled.** Two stores that are
-  offline can both redeem the same points; head office applies both and the
-  balance can go negative. There is no conflict detection or resolution.
-- **No price-versioning rules.** Each sale records the price list version
-  it used, but head office does not check it, and a register may sell on
-  an old price list for as long as it does not pull.
+- **Offline loyalty double-spend is only partly handled.** Two offline
+  stores can both redeem the same points; head office keeps both sales and
+  the balance can go negative, as the rule below says, and a register
+  redeems nothing while the balance it knows is negative. Missing: the
+  points ledger, the recorded conflict, and a block that head office itself
+  enforces until the balance is positive again.
+- **Price rule not yet proven.** Each sale keeps the unit price it had at
+  checkout and records the price list version, but head office does not
+  check the version, and no test runs it under faults.
 - **SQLite at head office**, one request at a time. No PostgreSQL, no
   concurrency, no replication or backups.
 - **Command-line register only**: no terminal UI, and receipts are plain
@@ -216,23 +219,37 @@ against.
 
 ## Roadmap
 
-1. **Event log and state-machine core.** Every register action becomes an
-   event in an append-only log; the core becomes a pure state machine
-   (`state + event -> state`), and sales are derived from the log.
-2. **Own sync protocol.** A small framed TCP protocol with per-store
-   sequence numbers, acknowledgements and resumable transfer, replacing
-   the HTTP batches.
-3. **Deterministic simulator and oracle.** Many stores and a head office in
-   one process on a seeded clock and scheduler, with an oracle that checks
-   totals and balances after every step.
-4. **Fault proxy and chaos tests.** A proxy that drops, delays, duplicates
-   and reorders traffic, plus crash points around every commit, run in the
-   simulator and against real processes.
-5. **Loyalty and pricing correctness.** Detect and resolve offline
-   double-spend of points (reservations or bounded offline credit), and
-   rules for which price list version a sale may use.
-6. **Production shape.** PostgreSQL at head office, a terminal UI for the
-   register and PDF receipts.
+Each milestone is a work session of 3 to 4 hours, finished and tested before the next.
+
+1. **Pure state-machine core and invariants.** The sync protocol and the loyalty
+   ledger become pure state machines (no network, disk or clock inside), with the
+   invariants written as checks.
+2. **Deterministic simulator and oracle.** The same state-machine code runs 3 stores
+   and head office through 10,000+ seeded schedules of crashes, retries, duplicates
+   and reordering. A separate brute-force oracle recomputes the expected state from
+   the confirmed sales; any disagreement stops the run and prints the seed.
+3. **Event log and crash recovery.** Each sale and its append-only event (store id,
+   sequence number, CRC32) are written in one SQLite transaction; interrupted sales
+   are all-or-nothing after kill -9. Terminal UI register and PDF receipts checked
+   with qpdf --check.
+4. **Own TCP sync protocol and fault proxy.** A framed TCP protocol (handshake on the
+   last acknowledged sequence, CRC-checked batches, explicit ACKs) replaces the HTTP
+   batches. A local proxy cuts, delays and closes connections mid-transfer.
+5. **PostgreSQL head office and reports.** Head office replays the store event logs
+   into PostgreSQL and serves the chain reports.
+6. **Full chaos run.** 8 stores behind the fault proxy, 500+ sales and 100 kill -9
+   crashes: nothing lost or duplicated, and store cash-ups, head office reports and
+   the test script's own log match to 0.00.
+
+### Offline rules the milestones must prove
+
+- **Prices:** an offline sale keeps the price it had at checkout, even if head office
+  changed it meanwhile; the new price applies only after the store syncs.
+- **Loyalty:** if a customer spends the same points at two offline stores, head office
+  keeps both sales. Both redemptions go into a points ledger, the balance can go
+  negative, a conflict is recorded for audit, and the customer cannot redeem again
+  until the balance is positive. The final balance does not depend on which store
+  syncs first.
 
 ## License
 
