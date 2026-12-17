@@ -3,6 +3,7 @@
 A working baseline (v0) for a point-of-sale chain: registers that keep
 selling without a network, and a head office that collects every sale,
 keeps loyalty balances and reports chain totals that reconcile to the cent.
+This v0 was built in December 2026 with the help of an AI coding assistant.
 
 **All data in this repository is made up.** Store ids, products, prices and
 customers ("Demo Customer 001") are invented for the demo. Amounts are in
