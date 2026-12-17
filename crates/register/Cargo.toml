@@ -1,0 +1,23 @@
+[package]
+name = "storesync-register"
+description = "Store register for storesync: sells, keeps sales in SQLite and syncs them to head office."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "register"
+path = "src/main.rs"
+
+[dependencies]
+storesync-core = { path = "../core" }
+rusqlite.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+ureq.workspace = true
+
+[dev-dependencies]
+storesync-headoffice = { path = "../headoffice" }

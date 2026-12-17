@@ -1,0 +1,14 @@
+[
+  { "sku": "P001", "name": "Rice 5 lb", "price_cents": 32500 },
+  { "sku": "P002", "name": "Black beans 1 lb", "price_cents": 8500 },
+  { "sku": "P003", "name": "Cooking oil 1 L", "price_cents": 21000 },
+  { "sku": "P004", "name": "Ground coffee 1 lb", "price_cents": 26000 },
+  { "sku": "P005", "name": "Sugar 5 lb", "price_cents": 24000 },
+  { "sku": "P006", "name": "Water refill 5 gal", "price_cents": 7500 },
+  { "sku": "H001", "name": "Hammer 16 oz", "price_cents": 45000 },
+  { "sku": "H002", "name": "Wood screws (box of 100)", "price_cents": 18000 },
+  { "sku": "H003", "name": "White paint 1 gal", "price_cents": 125000 },
+  { "sku": "H004", "name": "LED bulb 9 W", "price_cents": 9500 },
+  { "sku": "H005", "name": "Extension cord 3 m", "price_cents": 35000 },
+  { "sku": "H006", "name": "Padlock 40 mm", "price_cents": 27500 }
+]

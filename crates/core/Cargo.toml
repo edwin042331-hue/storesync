@@ -1,0 +1,12 @@
+[package]
+name = "storesync-core"
+description = "Domain logic for storesync: money, carts, discounts, payments, loyalty and cash-up."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+serde.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

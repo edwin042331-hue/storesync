@@ -1,0 +1,5 @@
+[
+  { "id": "C001", "name": "Demo Customer 001", "points": 500 },
+  { "id": "C002", "name": "Demo Customer 002", "points": 0 },
+  { "id": "C003", "name": "Demo Customer 003", "points": 1200 }
+]
